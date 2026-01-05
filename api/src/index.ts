@@ -3,7 +3,7 @@ import { PlatformExpress } from "@tsed/platform-express";
 import { Server } from "./Server";
 
 import * as dotenv from "dotenv";
-import { DatabaseService } from "./services/DatabaseService";
+import { DatabaseConnectionManager } from "./db/connection/DatabaseConnectionManager";
 
 dotenv.config();
 
@@ -14,13 +14,13 @@ async function bootstrap() {
     const platform = await PlatformExpress.bootstrap(Server);
     await platform.listen();
 
-    const databaseService = platform.injector.get(DatabaseService);
+    const connectionManager = platform.injector.get(DatabaseConnectionManager);
 
     const shutdown = async (signal: string) => {
       console.log(`${signal} received. Shutting down...`);
 
       try {
-        await databaseService.closeConnections();
+        await connectionManager.closeConnections();
       } catch (err) {
         console.error("Error closing DB connections", err);
       }

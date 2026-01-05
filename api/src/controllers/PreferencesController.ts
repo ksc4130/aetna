@@ -2,20 +2,23 @@ import { Controller, Get } from "@tsed/common";
 import { Inject } from "@tsed/di";
 import { PathParams } from "@tsed/platform-params";
 import { BadRequest, NotFound } from "@tsed/exceptions";
-import { DatabaseService } from "../services/DatabaseService";
+import { RatingRepository } from "../repositories/RatingRepository";
+import { MovieAnalyticsRepository } from "../repositories/MovieAnalyticsRepository";
 import { OpenAiService } from "../services/OpenAiService";
 
 
 @Controller("/preferences")
 export class PreferencesController {
   @Inject()
-  private databaseService!: DatabaseService;
+  private ratingRepository!: RatingRepository;
+  @Inject()
+  private movieAnalyticsRepository!: MovieAnalyticsRepository;
   @Inject()
   private openAiService!: OpenAiService;
 
   @Get("/")
   getUserIds() {
-    return { userIds: this.databaseService.getAllUserIds().slice(0, 20), count: 20 };
+    return { userIds: this.ratingRepository.findDistinctUserIds().slice(0, 20), count: 20 };
   }
 
   @Get("/:userId")
@@ -23,7 +26,7 @@ export class PreferencesController {
     const id = parseInt(userId, 10);
     if (isNaN(id)) throw new BadRequest("Invalid user ID");
 
-    const userRatings = this.databaseService.getUserRatings(id);
+    const userRatings = await this.movieAnalyticsRepository.getUserRatingsWithMovieDetails(id);
     if (!userRatings.length) throw new NotFound("User not found");
 
     const ratingsForAnalysis = userRatings

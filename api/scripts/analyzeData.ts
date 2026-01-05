@@ -1,15 +1,13 @@
-import sqlite3 from "sqlite3";
-import { open } from 'sqlite';
+import Database from "better-sqlite3";
+import path from "path";
 
-async function inspect(dbPath: string) {
-    const db = await open({
-        filename: dbPath,
-        driver: sqlite3.Database
-    });
+function inspect(dbPath: string) {
+    const resolvedPath = path.resolve(__dirname, dbPath);
+    const db = new Database(resolvedPath);
 
-    console.log(`Connected to ${dbPath}`);
+    console.log(`Connected to ${resolvedPath}`);
 
-    const tables = await db.all("select name from sql_master where type='table'");
+    const tables = db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all() as { name: string }[];
     console.log('\nTables:');
     console.table(tables);
     console.log('\n');
@@ -18,23 +16,23 @@ async function inspect(dbPath: string) {
         const tableName = t.name;
 
         if (tableName.startsWith('vec_')) {
-            // skipping sqlit-vec tables
+            // skipping sqlite-vec tables
             continue;
         }
 
-        const schema = await db.all(`pragma table_info(${tableName})`);
+        const schema = db.prepare(`PRAGMA table_info(${tableName})`).all();
         console.log(`Schema for ${tableName}`);
         console.table(schema);
 
-        const rowCount = await db.get(`select count(*) as total from ${tableName}`)
-        console.log(`\n row count for ${tableName} ${rowCount}`);
+        const rowCount = db.prepare(`SELECT count(*) as total FROM ${tableName}`).get() as { total: number };
+        console.log(`\n row count for ${tableName}: ${rowCount.total}`);
 
-        const rows = await db.all(`SELECT * FROM ${tableName} LIMIT 20;`);
+        const rows = db.prepare(`SELECT * FROM ${tableName} LIMIT 20`).all();
         console.log(`\nfirst 20 rows in ${tableName}`);
         console.table(rows);
-        db.close();
     }
+
+    db.close();
 }
 
 inspect('../db/movies.db');
-

@@ -1,7 +1,17 @@
 import OpenAI from "openai";
 import { Inject, Injectable } from "@tsed/di";
 import { GuardrailService, RecommendationOutput } from "./GuardrailService";
-import { MAX_COMPARISON_TOKENS, MAX_ENRICHMENT_TOKENS, MAX_MOVIES_FOR_RECOMMEND_CONTEXT, MAX_QUERY_ENHANCE_TOKENS, MAX_RATING_SUMMARY_TOKENS, MAX_RECOMMENDATION_TOKENS, MAX_TARGET_AUDIENCE_LENGTH, MODEL_FULL, MODEL_MINI } from "../config";
+import { 
+    MAX_COMPARISON_TOKENS,
+    MAX_ENRICHMENT_TOKENS,
+    MAX_MOVIES_FOR_RECOMMEND_CONTEXT,
+    MAX_QUERY_ENHANCE_TOKENS,
+    MAX_RATING_SUMMARY_TOKENS,
+    MAX_RECOMMENDATION_TOKENS,
+    MAX_TARGET_AUDIENCE_LENGTH,
+    MODEL_FULL,
+    MODEL_MINI
+} from "../config";
 
 
 export interface MovieWithEnrichment {
@@ -175,7 +185,7 @@ export class OpenAiService {
             - budgetTier: "low" (under $10M), "medium" ($10M to under $50M), "high" ($50M-$150M), "blockbuster" (over $150M)
             - revenueTier: "flop" (revenue < budget), "moderate" (revenue=1-2x the budget), "success" (revenue=2-5x the budget), or "blockbuster" (revenue=5x+ the budget or over $500M)
             - effectivenessScore: 0-100 score based on ROI, ratings, and critival reception
-            // - targetAudience: A brif description of the ideal target audience (max ${MAX_TARGET_AUDIENCE_LENGTH} characters)
+            - targetAudience: A brif description of the ideal target audience (max ${MAX_TARGET_AUDIENCE_LENGTH} characters)
 
             Be analytical and consistent in your assessments.`;
 

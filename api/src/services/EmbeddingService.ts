@@ -1,12 +1,12 @@
 import { Inject, Injectable } from "@tsed/di";
-import { DatabaseService } from "./DatabaseService";
+import { DatabaseConnectionManager } from "../db/connection/DatabaseConnectionManager";
 import { EMBEDDING_DIMENSIONS } from "../config";
 
 @Injectable()
 export class EmbeddingService {
     
     @Inject()
-    private databaseService!: DatabaseService;// handled by tsed's DI using !
+    private connectionManager!: DatabaseConnectionManager;// handled by tsed's DI using !
 
     toBlob(floats: number[]): Buffer {
         const buf = Buffer.alloc(floats.length * 4);
@@ -15,7 +15,7 @@ export class EmbeddingService {
     }
 
     initVectorTable(): void {
-        this.databaseService.getRawDb().exec(`
+        this.connectionManager.getRawConnection().exec(`
             CREATE VIRTUAL TABLE IF NOT EXISTS movie_vectors USING vec0(
             movie_id INTEGER PRIMARY KEY,
             embedding float[${EMBEDDING_DIMENSIONS}] distance_metric=cosine
@@ -25,7 +25,7 @@ export class EmbeddingService {
 
     getEmbeddingCount(): number {
         try {
-            const row = this.databaseService.getRawDb()
+            const row = this.connectionManager.getRawConnection()
                 .prepare("SELECT COUNT(*) as n FROM movie_vectors_rowids")
                 .get() as { n: number } | undefined;
             return row?.n ?? 0;
